@@ -407,7 +407,7 @@ class _CalendarAppState extends State<CalendarApp> {
 > When `width` is specified along with [size](https://pub.dev/documentation/syncfusion_flutter_calendar/latest/calendar/ResourceViewSettings/size.html), `width` takes precedence.
 
 ## Scroll to a resource
-You can scroll the resource rows vertically to a specific resource using the [scrollToResource](https://pub.dev/documentation/syncfusion_flutter_calendar/latest/calendar/CalendarController/scrollToResource.html) method of [CalendarController](https://pub.dev/documentation/syncfusion_flutter_calendar/latest/calendar/CalendarController-class.html). This is useful, for example, to show the resource of an appointment that was just created, without asking the user to scroll the resource list.
+You can scroll the resource rows vertically to a specific resource using the `scrollToResource` method of [CalendarController](https://pub.dev/documentation/syncfusion_flutter_calendar/latest/calendar/CalendarController-class.html). This is useful, for example, to show the resource of an appointment that was just created, without asking the user to scroll the resource list.
 
 Pass the `id` of the [CalendarResource](https://pub.dev/documentation/syncfusion_flutter_calendar/latest/calendar/CalendarResource-class.html) you want to show. The method returns a `Future<bool>`, which is `true` when the request was handled. Use the optional `alignment` to choose where the row appears in the resource view:
 
