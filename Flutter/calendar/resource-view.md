@@ -406,6 +406,102 @@ class _CalendarAppState extends State<CalendarApp> {
 
 > When `width` is specified along with [size](https://pub.dev/documentation/syncfusion_flutter_calendar/latest/calendar/ResourceViewSettings/size.html), `width` takes precedence.
 
+## Scroll to a resource
+You can scroll the resource rows vertically to a specific resource using the [scrollToResource](https://pub.dev/documentation/syncfusion_flutter_calendar/latest/calendar/CalendarController/scrollToResource.html) method of [CalendarController](https://pub.dev/documentation/syncfusion_flutter_calendar/latest/calendar/CalendarController-class.html). This is useful, for example, to show the resource of an appointment that was just created, without asking the user to scroll the resource list.
+
+Pass the `id` of the [CalendarResource](https://pub.dev/documentation/syncfusion_flutter_calendar/latest/calendar/CalendarResource-class.html) you want to show. The method returns a `Future<bool>`, which is `true` when the request was handled. Use the optional `alignment` to choose where the row appears in the resource view:
+
+- **ResourceScrollAlignment.start** — The top of the row is placed at the top of the resource view.
+- **ResourceScrollAlignment.center** — The row is placed in the middle of the resource view. This is the default.
+- **ResourceScrollAlignment.end** — The bottom of the row is placed at the bottom of the resource view.
+
+{% tabs %}
+{% highlight dart %}
+
+import 'package:flutter/material.dart';
+import 'package:syncfusion_flutter_calendar/calendar.dart';
+
+void main() {
+  runApp(const CalendarApp());
+}
+
+class CalendarApp extends StatefulWidget {
+  const CalendarApp({super.key});
+
+  @override
+  State<CalendarApp> createState() => _CalendarAppState();
+}
+
+class _CalendarAppState extends State<CalendarApp> {
+  final CalendarController _calendarController = CalendarController();
+  late _AppointmentDataSource _dataSource;
+
+  @override
+  void initState() {
+    super.initState();
+    _dataSource = _getCalendarDataSource();
+  }
+
+  Future<void> _showResource(String resourceId) async {
+    // Set the date first, then scroll the resource row into view.
+    _calendarController.displayDate = DateTime(2020, 08, 25, 14, 0, 0);
+    await _calendarController.scrollToResource(
+      resourceId,
+      alignment: ResourceScrollAlignment.center,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: Scaffold(
+        appBar: AppBar(
+          title: const Text('Resource view'),
+          actions: <Widget>[
+            IconButton(
+              icon: const Icon(Icons.person_search),
+              onPressed: () => _showResource('0020'),
+            ),
+          ],
+        ),
+        body: SfCalendar(
+          view: CalendarView.timelineWeek,
+          controller: _calendarController,
+          dataSource: _dataSource,
+        ),
+      ),
+    );
+  }
+}
+
+_AppointmentDataSource _getCalendarDataSource() {
+  final List<CalendarResource> resourceColl = <CalendarResource>[];
+  for (int i = 1; i <= 30; i++) {
+    resourceColl.add(CalendarResource(
+      displayName: 'Resource $i',
+      id: i.toString().padLeft(4, '0'),
+    ));
+  }
+  return _AppointmentDataSource(<Appointment>[], resourceColl);
+}
+
+class _AppointmentDataSource extends CalendarDataSource {
+  _AppointmentDataSource(
+      List<Appointment> source, List<CalendarResource> resourceColl) {
+    appointments = source;
+    resources = resourceColl;
+  }
+}
+
+{% endhighlight %}
+{% endtabs %}
+
+>**NOTE**
+* Resource rows can be scrolled only in the resource-enabled timeline views: `timelineDay`, `timelineWeek`, `timelineWorkWeek` and `timelineMonth`. The method returns `false` in other views.
+* The method only moves the resource rows. To show the date of an appointment, also set the [displayDate](https://pub.dev/documentation/syncfusion_flutter_calendar/latest/calendar/CalendarController/displayDate.html) property, as shown in the example.
+* If the row is the first or last one, it is placed at the nearest position the scroll allows.
+* Use one `CalendarController` for each `SfCalendar`.
+
 ## See also
 
 * [How to add appointment for the selected resources using appointment editor in Flutter event calendar (SfCalendar)?](https://support.syncfusion.com/kb/article/10550/how-to-add-appointment-for-the-selected-resources-using-appointment-editor-in-the-flutter-calendar)
