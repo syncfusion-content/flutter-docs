@@ -458,6 +458,181 @@ class CalendarApp extends StatelessWidget {
 * Not applicable when the view is set to schedule. 
 * It will not impact scrolling timeslot views, [forward](https://pub.dev/documentation/syncfusion_flutter_calendar/latest/calendar/CalendarController/forward.html), [backward](https://pub.dev/documentation/syncfusion_flutter_calendar/latest/calendar/CalendarController/backward.html), and [showNavigationArrow](https://pub.dev/documentation/syncfusion_flutter_calendar/latest/calendar/SfCalendar/showNavigationArrow.html).
 
+## Control the scroll position
+
+You can read and change the scroll position of the calendar's main content with the `scrollController` property of `SfCalendar`. Create a [ScrollController](https://api.flutter.dev/flutter/widgets/ScrollController-class.html) in your app and pass it to the calendar. You can then listen to scroll changes, move the calendar with `jumpTo` or `animateTo`, and keep two calendars scrolled together.
+
+The controller is attached to the scrollable of the active view:
+
+* **Schedule:** the schedule list.
+* **Day, week and work week:** the vertical time slots.
+* **Timeline day, timeline week, timeline work week and timeline month:** the horizontal timeline.
+* **Month:** the month agenda list, when [showAgenda](https://pub.dev/documentation/syncfusion_flutter_calendar/latest/calendar/MonthViewSettings/showAgenda.html) is set to true. The agenda is shown only while a date is selected, so the controller is attached only then. Without the agenda, the month grid is not controlled; use the [date navigation](#programmatic-date-navigation) APIs instead.
+
+When you change the view, the controller moves to the new view's scrollable. Switching between day, week and work week keeps the offset, because these views share the same time slots. Switching to or from schedule, a timeline view or month starts at offset `0`. A scroll controller does not notify its listeners when it is attached to another view, so read the offset again after a view change.
+
+The following example moves the day view to the bottom when the button is pressed, and prints the offset as the calendar scrolls.
+
+{% tabs %}
+{% highlight dart %}
+
+import 'package:flutter/material.dart';
+import 'package:syncfusion_flutter_calendar/calendar.dart';
+
+void main() {
+  runApp(const CalendarApp());
+}
+
+class CalendarApp extends StatefulWidget {
+  const CalendarApp({super.key});
+
+  @override
+  State<CalendarApp> createState() => _CalendarAppState();
+}
+
+class _CalendarAppState extends State<CalendarApp> {
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    debugPrint('Offset: ${_scrollController.offset}');
+  }
+
+  void _scrollToBottom() {
+    if (!_scrollController.hasClients) {
+      return;
+    }
+    _scrollController.animateTo(
+      _scrollController.position.maxScrollExtent,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: Scaffold(
+        appBar: AppBar(
+          title: const Text('Scroll controller'),
+          actions: <Widget>[
+            IconButton(
+              icon: const Icon(Icons.vertical_align_bottom),
+              onPressed: _scrollToBottom,
+            ),
+          ],
+        ),
+        body: SfCalendar(
+          view: CalendarView.day,
+          scrollController: _scrollController,
+        ),
+      ),
+    );
+  }
+}
+
+{% endhighlight %}
+{% endtabs %}
+
+To keep two calendars scrolled together, give each calendar its own controller. Listen to one controller and move the other to the same offset, limited to the other calendar's `minScrollExtent` and `maxScrollExtent`. The flag stops the two listeners from moving each other in a loop.
+
+{% tabs %}
+{% highlight dart %}
+
+import 'package:flutter/material.dart';
+import 'package:syncfusion_flutter_calendar/calendar.dart';
+
+void main() {
+  runApp(const CalendarApp());
+}
+
+class CalendarApp extends StatefulWidget {
+  const CalendarApp({super.key});
+
+  @override
+  State<CalendarApp> createState() => _CalendarAppState();
+}
+
+class _CalendarAppState extends State<CalendarApp> {
+  final ScrollController _firstController = ScrollController();
+  final ScrollController _secondController = ScrollController();
+  bool _isSyncing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _firstController.addListener(
+      () => _sync(_firstController, _secondController),
+    );
+    _secondController.addListener(
+      () => _sync(_secondController, _firstController),
+    );
+  }
+
+  @override
+  void dispose() {
+    _firstController.dispose();
+    _secondController.dispose();
+    super.dispose();
+  }
+
+  void _sync(ScrollController source, ScrollController target) {
+    if (_isSyncing || !source.hasClients || !target.hasClients) {
+      return;
+    }
+    _isSyncing = true;
+    final ScrollPosition position = target.position;
+    target.jumpTo(
+      source.offset.clamp(position.minScrollExtent, position.maxScrollExtent),
+    );
+    _isSyncing = false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: Scaffold(
+        body: Row(
+          children: <Widget>[
+            Expanded(
+              child: SfCalendar(
+                view: CalendarView.week,
+                scrollController: _firstController,
+              ),
+            ),
+            Expanded(
+              child: SfCalendar(
+                view: CalendarView.week,
+                scrollController: _secondController,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+{% endhighlight %}
+{% endtabs %}
+
+>**NOTE**
+* One `ScrollController` can belong to one `SfCalendar` only. Sharing one controller between two calendars is not supported.
+* The calendar does not dispose the controller you pass. Remove your listeners and dispose the controller in your state's `dispose` method.
+* Check `hasClients` before you read `offset` or `position`. Both throw when no scrollable of the calendar is attached, for example in a month grid without the agenda.
+
 ## See also
 
 * [How to programmatically select the dates in the Flutter event calendar (SfCalendar)](https://support.syncfusion.com/kb/article/10506/how-to-programmatically-select-the-dates-in-the-flutter-calendar)
