@@ -460,7 +460,7 @@ class CalendarApp extends StatelessWidget {
 
 ## Control the scroll position
 
-You can read and change the scroll position of the calendar's main content with the [scrollController](https://pub.dev/documentation/syncfusion_flutter_calendar/latest/calendar/SfCalendar/scrollController.html) property of `SfCalendar`. Create a [ScrollController](https://api.flutter.dev/flutter/widgets/ScrollController-class.html) in your app and pass it to the calendar. You can then listen to scroll changes, move the calendar with `jumpTo` or `animateTo`, and keep two calendars scrolled together.
+You can read and change the scroll position of the calendar's main content with the `scrollController` property of `SfCalendar`. Create a [ScrollController](https://api.flutter.dev/flutter/widgets/ScrollController-class.html) in your app and pass it to the calendar. You can then listen to scroll changes, move the calendar with `jumpTo` or `animateTo`, and keep two calendars scrolled together.
 
 The controller is attached to the scrollable of the active view:
 
