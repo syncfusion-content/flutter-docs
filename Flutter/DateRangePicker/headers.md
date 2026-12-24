@@ -64,6 +64,48 @@ You can customize the header style of the [SfDateRangePicker](https://pub.dev/do
 
 ![Header appearance Date Range Picker](images/headers/headerappearance.png)
 
+## Sticky header
+
+By default, the header (the title of the current month, year, decade, or century view) stays at the top of the picker while you scroll. You can let the header scroll along with its view by setting the [enableStickyHeader]() property to `false`.
+
+This behavior applies when the picker scrolls vertically, so set the [navigationMode](https://pub.dev/documentation/syncfusion_flutter_datepicker/latest/datepicker/SfDateRangePicker/navigationMode.html) property to `DateRangePickerNavigationMode.scroll` and the [navigationDirection](https://pub.dev/documentation/syncfusion_flutter_datepicker/latest/datepicker/SfDateRangePicker/navigationDirection.html) property to `DateRangePickerNavigationDirection.vertical`. In other navigation modes and directions, the header is not affected. The weekday row always stays fixed at the top. [SfHijriDateRangePicker](https://pub.dev/documentation/syncfusion_flutter_datepicker/latest/datepicker/SfHijriDateRangePicker-class.html) supports the same property for its month, year, and decade views.
+
+{% tabs %}
+{% highlight dart hl_lines="7 8 9" %}
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SfDateRangePicker(
+        view: DateRangePickerView.month,
+        headerStyle: const DateRangePickerHeaderStyle(
+        backgroundColor: Color(0xFF7fcd91),
+        textStyle: TextStyle(color: Colors.white),
+        textAlign: TextAlign.center,
+        ),
+        navigationMode: DateRangePickerNavigationMode.scroll,
+        navigationDirection: DateRangePickerNavigationDirection.vertical,
+        enableStickyHeader: false,
+      ),
+    );
+  }
+
+{% endhighlight %}
+{% endtabs %}
+
+<table>
+  <tr>
+    <td align="center">
+      <strong>enableStickyHeader: false</strong><br>
+      <img src="images/headers/non-sticky-header.png" alt="Date Range Picker with enableStickyHeader set to false" width="100%">
+    </td>
+    <td align="center">
+      <strong>enableStickyHeader: true</strong><br>
+      <img src="images/headers/sticky-header.png" alt="Date Range Picker with enableStickyHeader set to true" width="100%">
+    </td>
+  </tr>
+</table>
+
 ## View header
 
 You can customize the view header of the [SfDateRangePicker](https://pub.dev/documentation/syncfusion_flutter_datepicker/latest/datepicker/SfDateRangePicker-class.html) using the [viewHeaderHeight](https://pub.dev/documentation/syncfusion_flutter_datepicker/latest/datepicker/DateRangePickerMonthViewSettings/viewHeaderHeight.html) and [viewHeaderStyle](https://pub.dev/documentation/syncfusion_flutter_datepicker/latest/datepicker/DateRangePickerMonthViewSettings/viewHeaderStyle.html) properties of [DateRangePickerMonthViewSettings](https://pub.dev/documentation/syncfusion_flutter_datepicker/latest/datepicker/DateRangePickerMonthViewSettings-class.html).
