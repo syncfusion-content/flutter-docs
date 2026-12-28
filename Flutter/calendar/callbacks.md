@@ -57,7 +57,7 @@ class CalendarApp extends StatelessWidget {
 
 The `onScheduleViewScrolled` callback reports the visible date range and appointment occurrences in the schedule view. It is called when the visible dates change, and after the schedule view is laid out or re-entered. Set the calendar view to `CalendarView.schedule` to use this callback.
 
-The callback provides a [ScheduleViewScrollDetails](https://pub.dev/documentation/syncfusion_flutter_calendar/latest/calendar/ScheduleViewScrollDetails-class.html) object with these properties:
+The callback provides a `ScheduleViewScrollDetails` object with these properties:
 
 * `visibleDates` - returns the unique visible schedule dates in chronological order, clipped to the calendar’s `minDate` and `maxDate`.
 * `appointments` - returns the appointment occurrences currently rendered for those dates.
