@@ -9,7 +9,7 @@ documentation: ug
 
 # Flutter Event Calendar Callbacks (SfCalendar)
 
-The Flutter Event Calendar supports the [ViewChangedCallback](https://pub.dev/documentation/syncfusion_flutter_calendar/latest/calendar/ViewChangedCallback.html) and [CalendarTapCallback](https://pub.dev/documentation/syncfusion_flutter_calendar/latest/calendar/CalendarTapCallback.html) to handle user interaction.
+The Flutter Event Calendar supports the [ViewChangedCallback](https://pub.dev/documentation/syncfusion_flutter_calendar/latest/calendar/ViewChangedCallback.html), `ScheduleViewScrolledCallback` and [CalendarTapCallback](https://pub.dev/documentation/syncfusion_flutter_calendar/latest/calendar/CalendarTapCallback.html) to handle user interaction.
 
 ## View changed callback
 
@@ -52,6 +52,61 @@ class CalendarApp extends StatelessWidget {
 
 >**NOTE**
 * Initially, the `onViewChanged` callback would be triggered to load the appointment data on the basis of visible dates.
+
+## Schedule view visible range callback
+
+The [onScheduleViewScrolled](https://pub.dev/documentation/syncfusion_flutter_calendar/latest/calendar/SfCalendar/onScheduleViewScrolled.html) callback reports the visible date range and appointment occurrences in the schedule view. It is called when the visible dates change, and after the schedule view is laid out or re-entered. Set the calendar view to `CalendarView.schedule` to use this callback.
+
+The callback provides a [ScheduleViewScrollDetails](https://pub.dev/documentation/syncfusion_flutter_calendar/latest/calendar/ScheduleViewScrollDetails-class.html) object with these properties:
+
+* [visibleDates](https://pub.dev/documentation/syncfusion_flutter_calendar/latest/calendar/ScheduleViewScrollDetails/visibleDates.html) - returns the unique visible schedule dates in chronological order, clipped to the calendar’s `minDate` and `maxDate`.
+* [appointments](https://pub.dev/documentation/syncfusion_flutter_calendar/latest/calendar/ScheduleViewScrollDetails/appointments.html) - returns the appointment occurrences currently rendered for those dates.
+
+Both properties return non-null lists, which can be empty when there are no corresponding dates or appointments.
+
+{% tabs %}
+{% highlight dart hl_lines="15 16 17 18 19 20 22" %}
+
+import 'package:flutter/material.dart';
+import 'package:syncfusion_flutter_calendar/calendar.dart';
+
+void main() {
+  runApp(const CalendarApp());
+}
+
+class CalendarApp extends StatelessWidget {
+  const CalendarApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: Scaffold(
+        body: SfCalendar(
+          view: CalendarView.schedule,
+          onScheduleViewScrolled: (ScheduleViewScrollDetails details) {
+            final List<DateTime> visibleDates = details.visibleDates;
+            final List<dynamic> appointments = details.appointments;
+
+            if (visibleDates.isNotEmpty) {
+              debugPrint(
+                'Visible schedule dates: ${visibleDates.first} - ${visibleDates.last}',
+              );
+            }
+            debugPrint('Appointments in visible range: ${appointments.length}');
+          },
+        ),
+      ),
+    );
+  }
+}
+
+{% endhighlight %}
+{% endtabs %}
+
+>**NOTE**
+* The callback is not called when scrolling within the same visible dates or when only appointment data changes.
+* The callback does not load appointments automatically. Use the reported dates to retrieve any required data and update the calendar’s `dataSource`.
+* The callback defaults to `null`; when it is not supplied, the visible-range calculation is disabled.
 
 ## Calendar tap callback
 
