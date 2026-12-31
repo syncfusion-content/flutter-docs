@@ -54,6 +54,150 @@ class CalendarApp extends StatelessWidget {
 
 ![Schedule view appointment height customization](images/scheduleview/Schedule_view_appointment_height.png)
 
+### Set different appointment heights
+
+To set different heights for appointments in the schedule view, use the `appointmentItemHeightCallback` property of [ScheduleViewSettings](https://pub.dev/documentation/syncfusion_flutter_calendar/latest/calendar/ScheduleViewSettings-class.html). The callback receives a `ScheduleAppointmentHeightDetails` object, which provides the appointment, its date, and whether it is all-day or spans multiple dates.
+
+Return a finite, positive value to set the appointment height. Return `null` to use the height specified by `appointmentItemHeight`. In the following example, the detailed appointment height changes as you move the slider.
+
+{% tabs %}
+{% highlight dart %}
+
+import 'package:flutter/material.dart';
+import 'package:syncfusion_flutter_calendar/calendar.dart';
+
+void main() {
+  runApp(const CalendarApp());
+}
+
+class CalendarApp extends StatefulWidget {
+  const CalendarApp({super.key});
+
+  @override
+  State<CalendarApp> createState() => _CalendarAppState();
+}
+
+class _CalendarAppState extends State<CalendarApp> {
+  final DateTime _today = DateTime.now();
+  double _detailedAppointmentHeight = 112;
+  late final _AppointmentDataSource _dataSource =
+      _AppointmentDataSource(_getAppointments());
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: Scaffold(
+        body: Column(
+          children: <Widget>[
+            Slider(
+              min: 56,
+              max: 160,
+              divisions: 13,
+              label: '${_detailedAppointmentHeight.round()}',
+              value: _detailedAppointmentHeight,
+              onChanged: (double value) {
+                setState(() {
+                  _detailedAppointmentHeight = value;
+                });
+              },
+            ),
+            Expanded(
+              child: SfCalendar(
+                view: CalendarView.schedule,
+                dataSource: _dataSource,
+                scheduleViewSettings: ScheduleViewSettings(
+                  appointmentItemHeight: 70,
+                  appointmentItemHeightCallback: _getAppointmentHeight,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  double? _getAppointmentHeight(
+    ScheduleAppointmentHeightDetails details,
+  ) {
+    if (details.isAllDay) {
+      return 48;
+    }
+
+    if (details.isSpanned) {
+      return 88;
+    }
+
+    switch (details.appointment.id) {
+      case 'compact':
+        return 56;
+      case 'detailed':
+        return _detailedAppointmentHeight;
+      default:
+        return null;
+    }
+  }
+
+  List<Appointment> _getAppointments() {
+    final DateTime morning =
+        DateTime(_today.year, _today.month, _today.day, 9);
+
+    return <Appointment>[
+      Appointment(
+        id: 'compact',
+        startTime: morning,
+        endTime: morning.add(const Duration(hours: 1)),
+        subject: 'Compact appointment',
+        color: Colors.green,
+      ),
+      Appointment(
+        id: 'detailed',
+        startTime: morning.add(const Duration(hours: 2)),
+        endTime: morning.add(const Duration(hours: 3)),
+        subject: 'Detailed appointment',
+        color: Colors.blue,
+      ),
+      Appointment(
+        id: 'all-day',
+        startTime: DateTime(_today.year, _today.month, _today.day),
+        endTime: DateTime(_today.year, _today.month, _today.day, 23, 59),
+        subject: 'All-day appointment',
+        color: Colors.orange,
+        isAllDay: true,
+      ),
+      Appointment(
+        id: 'spanned',
+        startTime: morning.add(const Duration(hours: 8)),
+        endTime: morning.add(const Duration(days: 1, hours: 1)),
+        subject: 'Appointment spanning two dates',
+        color: Colors.red,
+      ),
+      Appointment(
+        id: 'fallback',
+        startTime: morning.add(const Duration(hours: 4)),
+        endTime: morning.add(const Duration(hours: 5)),
+        subject: 'Appointment using the default height',
+        color: Colors.purple,
+      ),
+    ];
+  }
+}
+
+class _AppointmentDataSource extends CalendarDataSource {
+  _AppointmentDataSource(List<Appointment> appointments) {
+    this.appointments = appointments;
+  }
+}
+
+{% endhighlight %}
+{% endtabs %}
+
+For a custom data source, override `getId` to provide each custom appointment’s ID. The callback can then use `details.appointment.id` for height lookups. You can also inspect `details.sourceAppointment` to determine the height from fields in the original custom object. See [Appointments](appointments.md) for information about mapping custom appointment data.
+
+The callback applies to the schedule view. If values used by the callback change, rebuild the calendar with the updated callback state so the appointment heights are refreshed. Returning `null` uses the configured `appointmentItemHeight` behavior.
+
+![Schedule view dynamic height customization](images/scheduleview/Schedule_view_dynamic_appointment_height.png)
+
 ## Hide empty weeks
 You can hide the weeks that do not have an appointment on it in schedule view, by using the [hideEmptyScheduleWeek](https://pub.dev/documentation/syncfusion_flutter_calendar/latest/calendar/ScheduleViewSettings/hideEmptyScheduleWeek.html) property of [ScheduleViewSettings](https://pub.dev/documentation/syncfusion_flutter_calendar/latest/calendar/ScheduleViewSettings-class.html).
 
